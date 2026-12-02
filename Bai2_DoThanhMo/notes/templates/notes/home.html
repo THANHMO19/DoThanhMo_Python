@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simple Notes</title>
+    <style>
+        :root { font-family: Arial, Helvetica, sans-serif; color: #29243b; background: #f3f0fa; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 24px 16px; }
+        .app { width: min(100%, 780px); margin: 0 auto; padding: 16px 12px 12px; background: #fff; border: 1px solid #e2dced; border-radius: 13px; box-shadow: 0 8px 28px #39276512; }
+        h1 { margin: 0; font-size: 20px; }
+        .subtitle { margin: 18px 0 27px; color: #777; font-size: 13px; }
+        h2 { margin: 0 0 17px; font-size: 16px; }
+        label { display: block; margin: 14px 0 7px; color: #555; font-size: 14px; }
+        input, textarea { width: 100%; padding: 11px 10px; border: 1px solid #ded8eb; border-radius: 9px; background: #fdfcff; color: #29243b; font: inherit; font-size: 14px; }
+        textarea { min-height: 66px; resize: vertical; }
+        button { font: inherit; cursor: pointer; }
+        .add-button { width: 100%; margin-top: 11px; padding: 10px; border: 0; border-radius: 8px; background: #7047c7; color: white; font-size: 14px; font-weight: 600; }
+        .add-button:hover { background: #5d37ad; }
+        .error { color: #a83269; font-size: 13px; }
+        .divider { height: 1px; margin: 22px 0 24px; background: #eee9f5; }
+        .list-heading { margin-bottom: 16px; }
+        .note { position: relative; min-height: 120px; margin-bottom: 12px; padding: 17px 100px 42px 12px; border: 1px solid #e2dced; border-radius: 10px; background: #fefcff; }
+        .note-title { margin: 0 0 12px; font-size: 15px; overflow-wrap: anywhere; }
+        .note-content { margin: 0; color: #666; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .badge { position: absolute; top: 15px; right: 12px; padding: 4px 9px; border-radius: 20px; background: #eee7fb; color: #6742a8; font-size: 12px; }
+        .delete-button { position: absolute; right: 12px; bottom: 12px; padding: 8px 13px; border: 0; border-radius: 8px; background: #fae8f1; color: #a83269; font-size: 12px; }
+        .delete-button:hover { background: #f4d6e6; }
+        .empty { padding: 20px 12px; border: 1px dashed #d8cfe7; border-radius: 10px; color: #716983; text-align: center; font-size: 14px; }
+        @media (max-width: 480px) { body { padding: 12px 8px; } .app { padding: 14px 10px 10px; } .note { padding-right: 82px; } }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <header>
+            <h1>Simple Notes</h1>
+            <p class="subtitle">Notes Management</p>
+        </header>
+        <section aria-labelledby="add-heading">
+            <h2 id="add-heading">Add New Note</h2>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+                <label for="title">Title</label>
+                <input id="title" name="title" type="text" placeholder="Enter note title..." value="{{ request.POST.title|default:'' }}" required>
+                <label for="content">Content</label>
+                <textarea id="content" name="content" placeholder="Enter note content..." required>{{ request.POST.content|default:'' }}</textarea>
+                {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+                <button class="add-button" type="submit">+ Add Note</button>
+            </form>
+        </section>
+        <div class="divider"></div>
+        <section aria-labelledby="notes-heading">
+            <h2 class="list-heading" id="notes-heading">Notes List ({{ notes|length }})</h2>
+            {% for note in notes %}
+                <article class="note">
+                    <h3 class="note-title">{{ note.title }}</h3>
+                    <p class="note-content">{{ note.content }}</p>
+                    <span class="badge">Note {{ forloop.counter }}</span>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="note_id" value="{{ note.id }}">
+                        <button class="delete-button" type="submit" aria-label="Xóa ghi chú {{ note.title }}">Delete</button>
+                    </form>
+                </article>
+            {% empty %}
+                <p class="empty">Chưa có ghi chú nào. Hãy thêm ghi chú đầu tiên của bạn.</p>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>
